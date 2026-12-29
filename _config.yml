@@ -1,0 +1,5 @@
+# The plugins that come with this one. Lanyon loads them for any site that
+# lists the wiki plugin.
+plugins:
+  - https://github.com/lanyonssg/markdown-mistune.git
+  - https://github.com/lanyonssg/wikilinks.git
