@@ -21,6 +21,8 @@ other plugins, which is newer than the 0.0.1 release.
 | --- | --- |
 | [markdown-mistune](https://github.com/lanyonssg/markdown-mistune) | Turns Markdown files into HTML pages |
 | [wikilinks](https://github.com/lanyonssg/wikilinks) | Turns `[[Page-Name]]` into a link to that page |
+| [heading-ids](https://github.com/lanyonssg/heading-ids) | Gives every heading an id, so you can link to it |
+| [table-of-contents](https://github.com/lanyonssg/table-of-contents) | Adds `{{ table_of_contents }}`, for a page or a layout |
 
 There is no code in this repository, only the list in its `_config.yml`.
 

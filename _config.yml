@@ -3,3 +3,5 @@
 plugins:
   - https://github.com/lanyonssg/markdown-mistune.git
   - https://github.com/lanyonssg/wikilinks.git
+  - https://github.com/lanyonssg/heading-ids.git
+  - https://github.com/lanyonssg/table-of-contents.git
