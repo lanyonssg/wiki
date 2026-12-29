@@ -1,0 +1,41 @@
+{%- comment -%}
+  Every page: the top bar, then three columns, which are the collections, the
+  article, and the contents of the page. The collections come last in the HTML,
+  so that phones show the article first.
+
+  `table_of_contents` comes from the table-of-contents plugin. It is here twice:
+  folded up above the article on small screens, and beside it on large ones.
+  A page that places its own, or sets `toc: false`, gets neither.
+{%- endcomment -%}
+{%- assign show_toc = true -%}
+{%- if page.toc == false or page.content contains "table_of_contents" -%}
+  {%- assign show_toc = false -%}
+{%- endif -%}
+<!doctype html>
+<html lang="{{ site.lang | default: 'en' }}">
+{% include "head.html" %}
+<body>
+{% include "header.html" %}
+<div class="columns{% if site.wiki_tree.size > 0 %} has-collections{% endif %}">
+<main>
+{%- if show_toc %}
+<details class="toc-small"><summary>On this page</summary>{{ table_of_contents }}</details>
+{%- endif %}
+<article>
+{%- comment %} The title is the heading, unless the page has written its own. {% endcomment -%}
+{%- unless content contains "<h1" %}
+<h1>{% include "page-name.html", p: page %}</h1>
+{%- endunless %}
+{{ content }}
+</article>
+{% include "footer.html" %}
+</main>
+{%- if show_toc %}
+<aside class="toc-large"><p>On this page</p>{{ table_of_contents }}</aside>
+{%- endif %}
+{%- if site.wiki_tree.size > 0 %}
+{% include "sidebar.html" %}
+{%- endif %}
+</div>
+</body>
+</html>

@@ -1,0 +1,385 @@
+/* Change these first: they set the look of the whole theme. */
+:root {
+  color-scheme: light dark;
+  --text: #1f2328;
+  --background: #fff;
+  --muted: #5c6670;
+  --line: #d9dee3;
+  --link: #0b5cad;
+  --panel: #f5f7f9;
+  --current: #e3edf7;
+  --code-comment: #5f6368;
+  --code-keyword: #a0208c;
+  --code-string: #1a6b2f;
+  --code-number: #9a4a00;
+  --code-name: #0b57a4;
+  --article-width: 80ch;
+  --left-width: 16rem;
+  --right-width: 16rem;
+  --top-bar-height: 3.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #dfe3e8;
+    --background: #15181c;
+    --muted: #9aa5b1;
+    --line: #323940;
+    --link: #7ab7f5;
+    --panel: #1d2126;
+    --current: #223449;
+    --code-comment: #9aa5b1;
+    --code-keyword: #e39bd6;
+    --code-string: #8fd19e;
+    --code-number: #efb078;
+    --code-name: #8abdf5;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 1rem;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--background);
+  font: 1rem/1.6 system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--link);
+}
+
+/* Top bar and footer */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  min-height: var(--top-bar-height);
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.brand img {
+  display: block;
+  width: auto;
+  height: 1.75rem;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.menu a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu a:hover,
+.menu [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.to-collections {
+  margin-left: auto;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* Columns. Small screens have one: the article, then the collections. Medium
+   ones have the collections on the left. Large ones have all three. */
+
+main {
+  width: 100%;
+  min-width: 0;
+  max-width: calc(var(--article-width) + 5rem);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2rem;
+}
+
+.collections {
+  padding: 1rem 1.25rem 2rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.toc-large {
+  display: none;
+}
+
+@media (min-width: 50rem) {
+  .columns {
+    display: grid;
+    grid-template: "main" 1fr / minmax(0, 1fr);
+    min-height: calc(100vh - var(--top-bar-height));
+  }
+
+  .has-collections {
+    grid-template: "collections main" 1fr / var(--left-width) minmax(0, 1fr);
+  }
+
+  .to-collections {
+    display: none;
+  }
+
+  main {
+    grid-area: main;
+    padding: 2rem 2.5rem;
+  }
+
+  .collections {
+    grid-area: collections;
+    padding: 0;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .collections > div {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    padding: 1.5rem 1rem;
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 75rem) {
+  .columns {
+    grid-template: "main toc" 1fr / minmax(0, 1fr) var(--right-width);
+  }
+
+  .has-collections {
+    grid-template: "collections main toc" 1fr / var(--left-width) minmax(0, 1fr) var(--right-width);
+  }
+
+  .toc-small {
+    display: none;
+  }
+
+  .toc-large {
+    display: block;
+    grid-area: toc;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    padding: 2.5rem 1.25rem 2rem 0;
+    overflow-y: auto;
+    font-size: 0.875rem;
+  }
+}
+
+/* Left bar */
+
+.collections ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collections ul ul {
+  margin-left: 0.625rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--line);
+}
+
+.collections a,
+.collections summary {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.collections a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.collections a:hover {
+  text-decoration: underline;
+}
+
+.collections [aria-current] {
+  background: var(--current);
+  font-weight: 600;
+}
+
+/* A page whose sub pages show once it is opened. */
+.has-sub-pages::after {
+  content: " \203A" / "";
+  color: var(--muted);
+}
+
+.collections summary {
+  cursor: pointer;
+}
+
+.collections summary::first-letter {
+  text-transform: uppercase;
+}
+
+.collections > div > details {
+  margin-bottom: 0.5rem;
+}
+
+.collections > div > details > ul {
+  margin-left: 0.75rem;
+}
+
+.collections > div > details > summary {
+  font-weight: 600;
+}
+
+/* The contents of this page. Hidden if the page has no headings. */
+
+.toc-small:not(:has(nav)),
+.toc-large:not(:has(nav)) {
+  display: none;
+}
+
+.toc-small {
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.toc-small summary {
+  cursor: pointer;
+}
+
+.toc-large p {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.table-of-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.table-of-contents ul ul {
+  padding-left: 0.875rem;
+}
+
+.table-of-contents a {
+  display: block;
+  padding: 0.1875rem 0;
+  text-decoration: none;
+}
+
+.table-of-contents a:hover {
+  text-decoration: underline;
+}
+
+/* Page content */
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 2rem 0 0.75rem;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.5rem;
+}
+
+article > :first-child {
+  margin-top: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+code {
+  padding: 0.1em 0.3em;
+  border-radius: 0.2em;
+  background: var(--panel);
+  font-size: 0.9em;
+}
+
+pre {
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--panel);
+  line-height: 1.45;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+}
+
+/* Highlighted code: code-highlighter marks each part with a short class name */
+
+.highlight :is(.c, .c1, .cm, .ch, .cp, .cpf, .cs, .gp, .go) { color: var(--code-comment); }
+.highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow) { color: var(--code-keyword); }
+.highlight :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss, .sx, .dl, .ld, .gi) { color: var(--code-string); }
+.highlight :is(.m, .mi, .mf, .mh, .mb, .mo, .il, .gd) { color: var(--code-number); }
+.highlight :is(.nf, .fm, .nc, .nn, .nt, .nd, .ne, .nb, .bp, .na, .no, .nv, .vc, .vg, .vi, .gh, .gu) { color: var(--code-name); }
+
+blockquote {
+  margin-left: 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+
+/* A block, so that a wide table scrolls instead of the whole page. */
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+@media print {
+  header, .collections, .toc-small, .toc-large {
+    display: none;
+  }
+
+  .columns {
+    display: block;
+  }
+}

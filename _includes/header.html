@@ -1,0 +1,23 @@
+{%- comment -%}
+  The top bar: the brand, then the menu if _config.yml has a `nav` list. The
+  last link is only for small screens, where the left bar is below the page.
+{%- endcomment -%}
+<header>
+  <a class="brand" href="{{ '/' | relative_url }}">
+    {%- if site.logo -%}
+      <img src="{{ site.logo | relative_url }}" alt="{{ site.name | default: 'Home' | escape }}">
+    {%- else -%}
+      {{ site.name | default: "Home" | escape }}
+    {%- endif -%}
+  </a>
+  {%- if site.nav.size > 0 %}
+  <nav class="menu" aria-label="Menu">
+    {%- for link in site.nav %}
+    <a href="{{ link.url | relative_url }}"{% if link.url == page.url %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+    {%- endfor %}
+  </nav>
+  {%- endif %}
+  {%- if site.wiki_tree.size > 0 %}
+  <a class="to-collections" href="#collections">Browse</a>
+  {%- endif %}
+</header>
