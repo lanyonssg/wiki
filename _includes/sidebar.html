@@ -1,0 +1,16 @@
+{%- comment -%}
+  The left bar: every collection, in the order of _config.yml. The one with the
+  current page is open, and readers can open the others. `site.wiki_tree` comes
+  from wiki.py.
+{%- endcomment -%}
+<nav id="collections" class="collections" aria-label="Collections">
+<div>
+{%- for collection in site.wiki_tree %}
+<details{% if page.collection == collection.name %} open{% endif %}>
+<summary>{{ collection.name | replace: "-", " " | replace: "_", " " | escape }}</summary>
+{%- assign items = collection.items %}
+{% include "sidebar-items.html", items: items %}
+</details>
+{%- endfor %}
+</div>
+</nav>

@@ -1,0 +1,18 @@
+{%- comment -%}
+  A list of pages. Includes itself for the sub pages of the current page and of
+  the pages above it. A folder that has no page of its own can always be opened.
+{%- endcomment -%}
+<ul>
+{%- for item in items %}
+{%- assign is_open = false -%}
+{%- if page.wiki_open contains item.id -%}{%- assign is_open = true -%}{%- endif %}
+<li>
+{%- if item.url -%}
+<a href="{{ item.url | relative_url }}"{% if item.url == page.url %} aria-current="page"{% endif %}{% if item.items.size > 0 %} class="has-sub-pages"{% endif %}>{{ item.title | escape }}</a>
+{%- if is_open and item.items.size > 0 %}{% include "sidebar-items.html", items: item.items %}{% endif -%}
+{%- else -%}
+<details{% if is_open %} open{% endif %}><summary>{{ item.title | escape }}</summary>{% include "sidebar-items.html", items: item.items %}</details>
+{%- endif -%}
+</li>
+{%- endfor %}
+</ul>

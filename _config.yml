@@ -1,7 +1,11 @@
-# The plugins that come with this one. Lanyon loads them for any site that
-# lists the wiki plugin.
+# The plugins that come with this repository. Lanyon loads them for any site
+# that uses it, as a plugin or as its theme.
 plugins:
   - https://github.com/lanyonssg/markdown-mistune.git
   - https://github.com/lanyonssg/wikilinks.git
   - https://github.com/lanyonssg/heading-ids.git
   - https://github.com/lanyonssg/table-of-contents.git
+  - https://github.com/lanyonssg/code-highlighter.git
+  # This repository itself. Lanyon doesn't load the .py files of a theme, only
+  # those of plugins, and the theme's left bar needs wiki.py.
+  - https://github.com/lanyonssg/wiki.git

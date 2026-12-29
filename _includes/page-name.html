@@ -1,0 +1,15 @@
+{%- comment -%}
+  The name to show for page `p`: its title, or else its filename. An index page
+  without a title is named after its folder.
+{%- endcomment -%}
+{%- if p.title -%}
+  {{ p.title | escape }}
+{%- elsif p.url == "/" -%}
+  {{ site.name | default: "Home" | escape }}
+{%- else -%}
+  {%- assign stem = p.name | remove: ".markdown" | remove: ".md" | remove: ".html" -%}
+  {%- if stem == "index" -%}
+    {%- assign stem = p.dir | split: "/" | last | url_decode -%}
+  {%- endif -%}
+  {{ stem | replace: "-", " " | replace: "_", " " | escape }}
+{%- endif -%}
