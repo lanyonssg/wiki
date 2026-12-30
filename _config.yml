@@ -6,6 +6,7 @@ plugins:
   - https://github.com/lanyonssg/heading-ids.git
   - https://github.com/lanyonssg/table-of-contents.git
   - https://github.com/lanyonssg/code-highlighter.git
+  - https://github.com/lanyonssg/sitemap.git
   # This repository itself. Lanyon doesn't load the .py files of a theme, only
   # those of plugins, and the theme's left bar needs wiki.py.
   - https://github.com/lanyonssg/wiki.git
