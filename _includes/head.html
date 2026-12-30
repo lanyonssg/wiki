@@ -3,7 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>
     {%- include "page-name.html", p: page -%}
-    {%- if site.name and page.url != "/" %} - {{ site.name | escape }}{% endif -%}
+    {%- if site.name and page.url != "/" and page.url != "/index.html" %} - {{ site.name | escape }}{% endif -%}
   </title>
   {%- if page.description %}
   <meta name="description" content="{{ page.description | escape }}">

@@ -4,7 +4,7 @@
 {%- endcomment -%}
 {%- if p.title -%}
   {{ p.title | escape }}
-{%- elsif p.url == "/" -%}
+{%- elsif p.url == "/" or p.url == "/index.html" -%}
   {{ site.name | default: "Home" | escape }}
 {%- else -%}
   {%- assign stem = p.name | remove: ".markdown" | remove: ".md" | remove: ".html" -%}
