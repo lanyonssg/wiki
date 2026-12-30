@@ -161,8 +161,7 @@ Links to a page by its title or filename, in Markdown files. It has no settings.
 
 Capitals, spaces, hyphens and underscores don't matter. If no page matches, the
 text stays as it is and the build prints a warning. A file has to be a page to be
-found, so it needs front matter. The links don't include `baseurl` yet, so they
-don't work on a site in a subfolder of its domain.
+found, so it needs front matter.
 [Full documentation](https://github.com/lanyonssg/wikilinks)
 
 ### heading-ids
