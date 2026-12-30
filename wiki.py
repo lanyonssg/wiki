@@ -7,9 +7,13 @@ Adds two things for templates:
     page.wiki_open  the ids of the items to show open on this page: the page
                     itself and everything above it
 
+It also names index pages without a title of their own after their folder. Lanyon
+calls all of them "Index".
+
 An item has an `id`, a `title`, a `url` and its own `items`, the sub pages.
 Sub pages come from folders: those of setup.md are the files in the folder
-setup/ beside it. A folder with no such page is an item without a `url`.
+setup/ beside it, or beside setup/index.md. A folder with neither is an item
+without a `url`, and one with no pages anywhere in it is left out.
 """
 import re
 from pathlib import PurePosixPath
@@ -19,12 +23,18 @@ WEB_PAGE = re.compile(r"(?:/|\.html?|\.xhtml|\.php|/[^/.]+)\Z", re.IGNORECASE)
 
 
 def before_build(site):
-    site["wiki_tree"] = [
-        {"name": collection["name"], "items": _tree(collection)}
-        for collection in site.get("collections") or []
-        # Before Lanyon had site.collections, this was the setting itself.
-        if isinstance(collection, dict) and "pages" in collection
-    ]
+    # Before Lanyon had site.collections, this was the setting itself.
+    collections = [c for c in site.get("collections") or [] if isinstance(c, dict) and "pages" in c]
+    for collection in collections:
+        for page in collection["pages"]:
+            path = PurePosixPath(page["path"])
+            if path.stem == "index" and page.get("title") == "Index":
+                page["title"] = _folder_title(path.parent.name)
+    site["wiki_tree"] = [{"name": c["name"], "items": _tree(c)} for c in collections]
+
+
+def _folder_title(name):
+    return re.sub(r"[-_]+", " ", name)
 
 
 def _tree(collection):
@@ -36,8 +46,9 @@ def _tree(collection):
     def add(key, title, url):
         items[key] = {"id": prefix + "/".join(key), "title": title, "url": url, "items": []}
 
-    # Every page first, so that a folder can be matched with its page below.
-    for page in collection["pages"]:
+    # Every page first, so that a folder can be matched with its page below. The
+    # index of the collection itself leads the list.
+    for page in sorted(collection["pages"], key=lambda page: _key(page, depth) != ("index",)):
         key = _key(page, depth)
         if page.get("nav") is not False and WEB_PAGE.search(str(page["url"])) and key not in items:
             add(key, str(page.get("title") or page["name"]), page["url"])
@@ -45,7 +56,7 @@ def _tree(collection):
     # Folders without a page, after the pages and in alphabetical order.
     folders = {key[:i] for key in items for i in range(1, len(key))}
     for key in sorted(folders - items.keys(), key=lambda key: [part.casefold() for part in key]):
-        add(key, re.sub(r"[-_]+", " ", key[-1]), None)
+        add(key, _folder_title(key[-1]), None)
 
     for key, item in items.items():
         if key:

@@ -35,6 +35,26 @@ class TreeTest(unittest.TestCase):
         self.assertEqual(outline(items), [("Setup", ["a"])])
         self.assertEqual(items[0]["url"], "/docs/setup/")
 
+    def test_index_without_a_title_is_named_after_its_folder(self):
+        index = page("Notes/Docs/some-page/index.md", title="Index", url="/docs/")
+        own = page("Notes/Docs/other/index.md", title="Start here", url="/docs/")
+        self.assertEqual(outline(build(index, own)), ["some page", "Start here"])
+        self.assertEqual(index["title"], "some page")
+
+    def test_index_of_the_collection_comes_first(self):
+        items = build(page("Notes/Docs/a/index.md", title="Index"), page("Notes/Docs/b.md"), page("Notes/Docs/index.md", title="Index"))
+        self.assertEqual(outline(items), ["Docs", "a", "b"])
+
+    def test_urls_with_the_real_folders(self):
+        items = build(page("Notes/Docs/Some Page/Info.md", url="/Notes/Docs/Some%20Page/Info.html"),
+                      page("Notes/Docs/Some Page/index.md", url="/Notes/Docs/Some%20Page/", title="Index"))
+        self.assertEqual(outline(items), [("Some Page", ["Info"])])
+        self.assertEqual(items[0]["url"], "/Notes/Docs/Some%20Page/")
+
+    def test_folder_with_only_other_files_is_left_out(self):
+        items = build(page("Notes/Docs/a.md"), page("Notes/Docs/data/deep/b.yaml", url="/docs/b.yaml"))
+        self.assertEqual(outline(items), ["a"])
+
     def test_folder_without_a_page_has_no_url_and_comes_last(self):
         items = build(page("Notes/Docs/how-to/deep/a.md"), page("Notes/Docs/z.md"))
         self.assertEqual(outline(items), ["z", ("how to", [("deep", ["a"])])])

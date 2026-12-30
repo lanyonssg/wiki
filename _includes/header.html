@@ -12,8 +12,10 @@
   </a>
   {%- if site.nav.size > 0 %}
   <nav class="menu" aria-label="Menu">
+    {%- comment %} So that a link to /guide/ matches /guide/index.html too. {% endcomment -%}
+    {%- assign here = page.url | remove_last: "index.html" -%}
     {%- for link in site.nav %}
-    <a href="{{ link.url | relative_url }}"{% if link.url == page.url %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+    <a href="{{ link.url | relative_url }}"{% if link.url == page.url or link.url == here %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
     {%- endfor %}
   </nav>
   {%- endif %}
