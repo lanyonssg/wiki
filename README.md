@@ -22,24 +22,242 @@ plugins:
   - https://github.com/lanyonssg/wiki.git
 ```
 
-Collections, which fill the left bar, need a version of Lanyon newer than the
-0.0.3 release.
+This page describes Lanyon 0.0.6 and newer.
+
+## Writing pages
+
+### Front matter decides what is rendered
+
+Front matter is the block between two `---` lines at the top of a file. A file
+that has it is rendered: Liquid runs, Markdown is converted, and the page gets
+the theme's layout. The block can be empty:
+
+```markdown
+---
+---
+# Setup
+
+This becomes a page.
+```
+
+A file **without** front matter is never rendered. It is copied to the site as it
+is, at the same path. That lets you publish scripts, downloads and finished HTML
+without Lanyon touching them, and it applies to Markdown too: a `setup.md`
+without front matter stays a `.md` file, and isn't in the left bar.
+
+If your notes have no front matter, as is common in Obsidian, this setting
+renders every Markdown file anyway:
+
+```yaml
+markdown-mistune:
+  require_front_matter: false
+```
+
+### Pretty links
+
+HTML and Markdown pages get an address without an extension:
+
+| Source | Address |
+| --- | --- |
+| `docs/setup.md` | `/docs/setup/` |
+| `docs/index.md` | `/docs/` |
+| `docs/diagram.png` | `/docs/diagram.png` |
+| `tool.php` | `/tool.php` |
+
+- Write relative links as if the page is where its source file is. In
+  `docs/setup.md`, both `![Diagram](diagram.png)` and `[Install](install.md)`
+  work, because Lanyon changes them to fit the page's address.
+- To choose the address of one page, set `uri` in its front matter:
+  `uri: /start/`. An error page needs this, as web servers look for it by name:
+  `uri: 404.html`.
+- `prettify_extensions` in `_config.yml` lists the file types that get pretty
+  links. The default is `[html, htm, md, markdown]`. An empty list turns them off
+  for the whole site, so `docs/setup.md` is at `/docs/setup.html`:
+
+```yaml
+prettify_extensions: []
+```
+
+### No layout
+
+> [!TIP]
+> `layout: null` renders a page without any layout: no top bar, no side bars, and
+> no HTML around it at all. Liquid still runs, and Markdown is still converted.
+
+Use it for a page that brings its own complete HTML, or for a file that isn't a
+web page:
+
+```html
+---
+layout: null
+---
+<!doctype html>
+<title>{{ site.name }}</title>
+<h1>A page with its own design</h1>
+```
+
+Stylesheets and scripts (`.css` and `.js`) never get a layout unless they set one
+themselves, so they don't need this.
 
 ## Plugins
 
-| Plugin | What it does |
+These are the plugins available for Lanyon. Those marked "yes" come with this
+repository, so you have them already. To add another, list it in your site's
+`_config.yml`:
+
+```yaml
+plugins:
+  - https://github.com/lanyonssg/cheekylinks.git
+```
+
+| Plugin | What it does | Included |
+| --- | --- | --- |
+| [markdown-mistune](#markdown-mistune) | Turns Markdown files into HTML pages | yes |
+| [wikilinks](#wikilinks) | Turns `[[Page title]]` into a link to that page | yes |
+| [heading-ids](#heading-ids) | Gives every heading an id, so you can link to it | yes |
+| [table-of-contents](#table-of-contents) | Lists a page's headings | yes |
+| [code-highlighter](#code-highlighter) | Colours code blocks | yes |
+| [sitemap](#sitemap) | Lists your pages for search engines and AI tools | yes |
+| [cheekylinks](#cheekylinks) | Opens links to other sites in a new tab | no |
+
+Your own plugins load last, so a different Markdown plugin in your site replaces
+the one included here. The left bar comes from `wiki.py` in this repository, which
+is a plugin as well.
+
+### markdown-mistune
+
+Converts `.md` and `.markdown` files to HTML. It supports CommonMark, plus tables,
+strikethrough, footnotes, task lists and definition lists. HTML in a Markdown
+file is kept.
+
+```markdown
+- [x] Install Lanyon
+- [ ] Write a page
+
+| Name | Port |
 | --- | --- |
-| [markdown-mistune](https://github.com/lanyonssg/markdown-mistune) | Turns Markdown files into HTML pages |
-| [wikilinks](https://github.com/lanyonssg/wikilinks) | Turns `[[Page-Name]]` into a link to that page |
-| [heading-ids](https://github.com/lanyonssg/heading-ids) | Gives every heading an id, so you can link to it |
-| [table-of-contents](https://github.com/lanyonssg/table-of-contents) | Adds `{{ table_of_contents }}`, for a page or a layout |
-| [code-highlighter](https://github.com/lanyonssg/code-highlighter) | Marks up code blocks that name their language, for the theme to colour |
+| web | 8000 |
+```
 
-They are listed in `_config.yml`. You can list more in your site. Yours load
-last, so a different Markdown plugin in your site replaces the one included
-here.
+| Setting | Default | |
+| --- | --- | --- |
+| `require_front_matter` | `true` | With `false`, Markdown files without front matter are rendered too |
 
-The left bar comes from `wiki.py` in this repository, which is a plugin as well.
+Settings go under `markdown-mistune:` in `_config.yml`, as shown
+[above](#front-matter-decides-what-is-rendered).
+[Full documentation](https://github.com/lanyonssg/markdown-mistune)
+
+### wikilinks
+
+Links to a page by its title or filename, in Markdown files. It has no settings.
+
+| Markdown | Links to |
+| --- | --- |
+| `[[About us]]` | the page titled "About us", or `about-us.md` |
+| `[[About us\|who we are]]` | the same page, with "who we are" as the text |
+| `[[About us#our-team]]` | the heading "Our team" on that page |
+| `[[#our-team]]` | the heading "Our team" on the same page |
+| `[[docs/Setup]]` | `setup.md` in a `docs` folder |
+
+Capitals, spaces, hyphens and underscores don't matter. If no page matches, the
+text stays as it is and the build prints a warning. A file has to be a page to be
+found, so it needs front matter.
+[Full documentation](https://github.com/lanyonssg/wikilinks)
+
+### heading-ids
+
+Gives every `h1` to `h6` an `id` made from its text, wherever the heading comes
+from. `## What's new?` in `news.md` can be linked to as `/news/#whats-new`. A
+heading that already has an `id` keeps it, and a repeated one ends in `-1`. It has
+no settings.
+[Full documentation](https://github.com/lanyonssg/heading-ids)
+
+### table-of-contents
+
+Adds `{{ table_of_contents }}`, a nested list of links to the page's headings. The
+theme shows it in the right bar. To have it somewhere else on a page, put it on a
+line of its own:
+
+```markdown
+---
+title: Setup
+---
+{{ table_of_contents }}
+
+## Requirements
+
+## Install
+```
+
+It works in layouts and includes too, and has no settings. It requires
+heading-ids, which Lanyon loads for you.
+[Full documentation](https://github.com/lanyonssg/table-of-contents)
+
+### code-highlighter
+
+Colours code blocks when the site is built, without JavaScript. Name the language
+after the backticks:
+
+````markdown
+```python
+print("Hello")
+```
+````
+
+It knows the [languages of Pygments](https://pygments.org/languages/), such as
+`js`, `bash` and `yaml`. A block without a language is left as it is. It has no
+settings. This theme has the colours in `assets/style.css`. With a theme that has
+none, copy the plugin's
+[`highlight.css`](https://github.com/lanyonssg/code-highlighter/blob/main/highlight.css)
+into your site.
+[Full documentation](https://github.com/lanyonssg/code-highlighter)
+
+### sitemap
+
+Writes `/sitemap.xml` for search engines, `/llms.txt` for AI tools, and a line in
+`robots.txt` that points to the sitemap. `sitemap.xml` needs your site's address:
+
+```yaml
+url: https://example.com
+sitemap:
+  exclude:
+    - drafts
+```
+
+All settings are optional, and go under `sitemap:`. These are the main ones:
+
+| Setting | Default | |
+| --- | --- | --- |
+| `paths` | `/sitemap.xml` and `/llms.txt` | The files to write |
+| `include`, `exclude` | everything | Which pages to list, as patterns |
+| `urls` | none | Extra addresses to list, such as a PDF |
+| `robots` | `true` | Whether to add the sitemap to `robots.txt` |
+| `lastmod` | `last_modified_at`, `lastmod`, `updated`, `date` | The front matter keys to take a page's date from |
+
+`sitemap: false` turns it off in `_config.yml`, and leaves out one page in that
+page's front matter. Pages with a `noindex` tag are left out by themselves.
+[Full documentation](https://github.com/lanyonssg/sitemap), with the other settings
+
+### cheekylinks
+
+Makes links to other sites open in a new tab. Links within your site open as
+usual. It isn't included, so add it to `plugins`:
+
+```yaml
+url: https://example.com
+plugins:
+  - https://github.com/lanyonssg/cheekylinks.git
+cheekylinks:
+  exceptions:
+    - https://github.com/lanyonssg
+```
+
+| Setting | |
+| --- | --- |
+| `url` | Your site's address, so that full links to it open as usual |
+| `cheekylinks.exceptions` | Other addresses that open in the same tab, with every page below them |
+
+[Full documentation](https://github.com/lanyonssg/cheekylinks)
 
 ## Theme
 
@@ -57,7 +275,7 @@ name: My wiki
 logo: /assets/logo.svg
 nav:
   - title: About
-    url: /about.html
+    url: /about/
   - title: Source
     url: https://github.com/lanyonssg/wiki
 ```
@@ -126,6 +344,8 @@ All are optional.
 | `description` | The page's description for search engines |
 | `nav: false` | Leaves the page out of the left bar |
 | `toc: false` | Leaves out the right bar |
+| `layout: null` | Leaves out the whole theme (see [No layout](#no-layout)) |
+| `uri` | The page's address (see [Pretty links](#pretty-links)) |
 
 ## Changing the theme
 
