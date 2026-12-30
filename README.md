@@ -90,9 +90,11 @@ Notes/Documentation/
 ```
 
 - Sub pages can have sub pages of their own.
-- A folder without a page of the same name is listed after the pages, and
-  opens when clicked. `setup/index.md` also counts as the page for `setup/`, but
-  give it a `uri` if the collection has more than one `index.md`.
+- `setup/index.md` also works as the page for `setup/`. Without a `title`, it is
+  named after the folder.
+- A folder with neither is listed after the pages, and opens when clicked. If
+  there are no pages anywhere in it, it isn't listed.
+- An `index.md` at the top of the collection comes first in its list.
 - Pages are in the collection's order: newest first, then those without a
   date by filename.
 - Pages that aren't in a collection aren't listed. Link to them from the menu or
