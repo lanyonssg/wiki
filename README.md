@@ -57,7 +57,7 @@ name: My wiki
 logo: /assets/logo.svg
 nav:
   - title: About
-    url: /about.html
+    url: /about/
   - title: Source
     url: https://github.com/lanyonssg/wiki
 ```
