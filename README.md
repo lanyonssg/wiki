@@ -22,6 +22,14 @@ plugins:
   - https://github.com/lanyonssg/wiki.git
 ```
 
+A Markdown file needs front matter to become a page, even if it is empty. If your
+notes don't have any, as is common in Obsidian, add this:
+
+```yaml
+markdown-mistune:
+  require_front_matter: false
+```
+
 Collections, which fill the left bar, need a version of Lanyon newer than the
 0.0.3 release.
 
